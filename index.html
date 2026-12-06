@@ -1,0 +1,1780 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>FileSqueeze Studio — Free Zero-Limit Client-Side PDF, PPTX, DOCX & Image Compressor</title>
+  <meta name="description" content="Compress massive PDF, PPTX, DOCX, and Images entirely in your browser. 100% offline, private, zero file size limits (200MB–1GB+). Free local file compressor." />
+  <meta name="keywords" content="PDF compressor, PPTX compressor, DOCX compressor, image compressor, offline compression, client-side, zero limit, free file shrinker" />
+  <meta name="author" content="Ruger" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://sites.google.com/view/file-compressor-studio" />
+  <meta property="og:title" content="FileSqueeze Studio — Free Zero-Limit Client-Side PDF, PPTX, DOCX & Image Compressor" />
+  <meta property="og:description" content="Compress massive PDF, PPTX, DOCX, and Images entirely in your browser. 100% offline, private, zero file size limits (200MB+)." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sites.google.com/view/file-compressor-studio" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "FileSqueeze Studio",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "All",
+    "price": "0",
+    "priceCurrency": "USD",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "featureList": "Local PDF compression, PPTX/DOCX optimization, Batch image compression"
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e32',
+              925: '#0b101e',
+              950: '#070b14',
+            }
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.4s ease-out forwards',
+            'slide-up': 'slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #1e293b;
+      transition: background 0.2s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 18px;
+      width: 18px;
+      border-radius: 50%;
+      background: #6366f1;
+      border: 2px solid #e0e7ff;
+      margin-top: -6px;
+      box-shadow: 0 2px 6px rgba(99, 102, 241, 0.5);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease;
+    }
+    input[type="range"]:active::-webkit-slider-thumb {
+      transform: scale(1.25);
+      background: #818cf8;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #818cf8;
+    }
+    input[type="range"]:disabled::-webkit-slider-thumb {
+      background: #475569;
+      border-color: #94a3b8;
+      box-shadow: none;
+    }
+    .checkerboard-bg {
+      background-color: #0f172a;
+      background-image:
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 10px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200 overflow-x-hidden">
+  <header class="border-b border-slate-800/80 bg-slate-925/80 backdrop-blur-md sticky top-0 z-30 animate-fade-in">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-emerald-500 p-[1px] shadow-lg shadow-indigo-500/20 transform transition-transform hover:scale-105 duration-300">
+          <div class="w-full h-full bg-slate-950 rounded-[11px] flex items-center justify-center">
+            <svg aria-hidden="true" class="w-5 h-5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7" opacity="0.45" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">FileSqueeze Studio</h1>
+            <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+              ZERO-LIMIT
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 hidden sm:block">100% local browser compressor for PDF, PPTX, DOCX &amp; Images</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1.5 rounded-full font-medium shadow-inner" aria-label="Privacy Status: 100% Offline and Private">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" aria-hidden="true"></span>
+        <span class="hidden sm:inline">100% Offline &amp; Private</span>
+        <span class="sm:hidden">Offline</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-6">
+    <div id="errorBanner" role="alert" aria-live="assertive" class="hidden animate-slide-up rounded-2xl bg-rose-950/60 border border-rose-500/40 p-4 flex items-start gap-3 shadow-lg">
+      <svg aria-hidden="true" class="w-5 h-5 text-rose-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+      </svg>
+      <div class="flex-1 text-sm">
+        <h3 id="errorTitle" class="font-semibold text-rose-200">Unable to process file</h3>
+        <p id="errorMessage" class="text-rose-300/90 mt-0.5 leading-relaxed"></p>
+      </div>
+      <button id="dismissErrorBtn" type="button" aria-label="Dismiss error" class="text-rose-300 hover:text-white p-1 rounded-lg transition-colors active:scale-90">
+        <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <section id="dropzoneSection" class="animate-fade-in" aria-labelledby="dropzoneTitle">
+      <label id="dropzone" for="fileInput" tabindex="0" role="button" aria-label="Select or drop PDF, PPTX, DOCX, or Image files"
+           class="block group relative rounded-3xl border-2 border-dashed border-slate-700/80 hover:border-indigo-500/80 bg-slate-900/50 hover:bg-slate-900/90 transition-all duration-300 p-8 sm:p-12 text-center cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-500/60 shadow-xl overflow-hidden">
+        
+        <div aria-hidden="true" class="absolute inset-0 bg-gradient-to-br from-indigo-500/5 to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"></div>
+
+        <input id="fileInput" type="file" multiple class="sr-only" />
+
+        <div aria-hidden="true" class="mx-auto w-20 h-20 rounded-2xl bg-slate-800/90 group-hover:bg-indigo-500/20 border border-slate-700 group-hover:border-indigo-500/40 flex items-center justify-center transition-all duration-300 mb-6 shadow-inner transform group-hover:-translate-y-1">
+          <svg class="w-10 h-10 text-indigo-400 group-hover:scale-110 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+
+        <h2 id="dropzoneTitle" class="text-xl sm:text-2xl font-bold text-white tracking-tight">
+          Drop your files here, or <span class="text-indigo-400 underline decoration-indigo-500/50 underline-offset-4 group-hover:text-indigo-300 transition-colors">browse device</span>
+        </h2>
+        <p class="text-sm text-slate-400 max-w-xl mx-auto mt-3 leading-relaxed">
+          Compress massive <strong class="text-slate-200">PDFs (200 MB – 1 GB+)</strong>, <strong class="text-slate-200">PowerPoint (.PPTX)</strong>, <strong class="text-slate-200">Word (.DOCX)</strong>, or <strong class="text-slate-200">single/batch Images</strong> straight in your browser with zero server uploads.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-7">
+          <span class="px-3 py-1 rounded-xl bg-rose-500/15 border border-rose-500/30 text-[11px] font-mono font-semibold text-rose-300 transform transition-transform hover:scale-105">PDF</span>
+          <span class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-[11px] font-mono font-semibold text-amber-300 transform transition-transform hover:scale-105">PPTX</span>
+          <span class="px-3 py-1 rounded-xl bg-sky-500/15 border border-sky-500/30 text-[11px] font-mono font-semibold text-sky-300 transform transition-transform hover:scale-105">DOCX</span>
+          <span class="px-3 py-1 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-mono font-semibold text-emerald-300 transform transition-transform hover:scale-105">JPG / PNG / WEBP / BMP</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-7 pt-6 border-t border-slate-800/70">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs font-medium text-slate-300">
+            <svg aria-hidden="true" class="w-3.5 h-3.5 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            No File Size Limit
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 border border-slate-700/70 text-xs font-medium text-slate-300">
+            <svg aria-hidden="true" class="w-3.5 h-3.5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+            </svg>
+            Never Leaves Device
+          </span>
+        </div>
+      </label>
+    </section>
+
+    <section id="workspaceSection" class="hidden space-y-6" aria-label="Compression Workspace">
+      <div class="animate-slide-up rounded-2xl bg-slate-900 border border-slate-800 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xl">
+        <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+          <div id="fileTypeBadgeBox" class="w-14 h-14 rounded-xl border flex items-center justify-center shrink-0 overflow-hidden relative group">
+            <span id="fileTypeBadgeText" class="font-mono font-bold text-xs absolute z-10 drop-shadow-md"></span>
+            <div id="fileTypeBadgeOverlay" aria-hidden="true" class="absolute inset-0 bg-black/40 z-0 hidden"></div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <h3 id="fileNameDisplay" class="font-semibold text-white text-sm sm:text-base truncate" title=""></h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-1 text-xs font-mono text-slate-400">
+              <span id="fileSizeDisplay" class="text-slate-200 font-semibold">0 MB</span>
+              <span aria-hidden="true" class="text-slate-600">•</span>
+              <span id="fileMetaDetailDisplay" class="text-indigo-300">Inspecting file...</span>
+              <span aria-hidden="true" class="text-slate-600">•</span>
+              <span class="text-emerald-400">Local Engine</span>
+            </div>
+          </div>
+        </div>
+
+        <button id="changeFileBtn" type="button" aria-label="Change Selected File"
+                class="self-start sm:self-center shrink-0 px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition-all duration-200 active:scale-95 shadow-md flex items-center gap-2">
+          <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+          Change File
+        </button>
+      </div>
+
+      <div id="officeBreakdownCard" class="hidden animate-fade-in rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 shadow-lg">
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-slate-700 transition-colors">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Embedded Media</span>
+          <span id="officeMediaCount" class="font-mono font-bold text-sm sm:text-base text-white mt-0.5 block">0 images</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-slate-700 transition-colors">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">Raw Media Weight</span>
+          <span id="officeMediaSize" class="font-mono font-bold text-sm sm:text-base text-amber-300 mt-0.5 block">0 MB (0%)</span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800/80 hover:border-slate-700 transition-colors">
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold block">XML Structure</span>
+          <span id="officeXmlSize" class="font-mono font-bold text-sm sm:text-base text-sky-300 mt-0.5 block">0 KB</span>
+        </div>
+      </div>
+
+      <div id="batchQueueCard" class="hidden animate-fade-in rounded-2xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 space-y-3 shadow-lg flex flex-col">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 block">Queued Assets</span>
+            <span id="batchQueueSummary" class="text-xs font-mono text-indigo-300 mt-0.5 block">0 files</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="file" id="addMoreFilesInput" multiple accept="image/*" class="sr-only" />
+            <button id="addMoreFilesBtn" type="button" aria-label="Add More Images" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 text-xs font-semibold hover:bg-indigo-500/25 transition-all duration-200 active:scale-95 flex items-center gap-1">
+              <svg aria-hidden="true" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Add Images
+            </button>
+            <button id="clearQueueBtn" type="button" aria-label="Clear Image Queue" class="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-300 border border-rose-500/30 text-xs font-semibold hover:bg-rose-500/25 transition-all duration-200 active:scale-95 flex items-center gap-1">
+              Clear All
+            </button>
+          </div>
+        </div>
+        <div id="batchQueueList" class="max-h-56 overflow-y-auto custom-scrollbar divide-y divide-slate-800/80 rounded-xl bg-slate-950/60 border border-slate-800/80 px-3"></div>
+      </div>
+
+      <div id="controlsCard" class="animate-slide-up rounded-2xl bg-slate-900 border border-slate-800 p-5 sm:p-6 space-y-6 shadow-xl" style="animation-delay: 0.1s;">
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 m-0">1. Compression Profile</h3>
+            <span id="activeModeBadge" class="text-xs font-mono text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full border border-indigo-500/20"></span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="presetGrid" role="group" aria-label="Compression Profiles"></div>
+        </div>
+
+        <div id="pdfSettingsPanel" class="hidden pt-5 border-t border-slate-800/80 space-y-5 animate-fade-in">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 m-0">2. Fine-Tune Settings</h3>
+          </div>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl bg-slate-950/50 border border-slate-800 space-y-2">
+              <label for="pdfPageRange" class="text-xs font-medium text-slate-300 block">Page Range (Optional)</label>
+              <input id="pdfPageRange" type="text" placeholder="e.g. 1-5, 8, 11-13" aria-label="PDF Page Range" class="w-full rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-sm px-3 py-2 focus:outline-none focus:border-indigo-500 font-mono placeholder:text-slate-600 transition-colors" />
+              <p class="text-[10px] text-slate-500">Leave blank to process all pages.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-950/50 border border-slate-800 space-y-2">
+              <label for="pdfOutputFilename" class="text-xs font-medium text-slate-300 block">Output Filename</label>
+              <input id="pdfOutputFilename" type="text" placeholder="document-compressed.pdf" aria-label="PDF Output Filename" class="w-full rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-sm px-3 py-2 focus:outline-none focus:border-indigo-500 font-mono placeholder:text-slate-600 transition-colors" />
+              <p class="text-[10px] text-slate-500">Customize the downloaded file name.</p>
+            </div>
+          </div>
+
+          <div id="pdfRasterSliders" class="grid grid-cols-1 sm:grid-cols-2 gap-6 transition-opacity duration-300 p-4 rounded-xl bg-slate-950/50 border border-slate-800">
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <label for="pdfDpiSlider" class="font-medium text-slate-300">Render Resolution (DPI)</label>
+                <span id="pdfDpiValueLabel" class="font-mono font-semibold text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded" aria-live="polite"></span>
+              </div>
+              <input id="pdfDpiSlider" type="range" min="50" max="220" step="5" aria-label="PDF Render Resolution" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono" aria-hidden="true">
+                <span>50</span>
+                <span>135</span>
+                <span>220</span>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between text-xs">
+                <label for="pdfQualitySlider" class="font-medium text-slate-300">JPEG Compression Quality</label>
+                <span id="pdfQualityValueLabel" class="font-mono font-semibold text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded" aria-live="polite"></span>
+              </div>
+              <input id="pdfQualitySlider" type="range" min="15" max="95" step="1" aria-label="PDF JPEG Compression Quality" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono" aria-hidden="true">
+                <span>15%</span>
+                <span>55%</span>
+                <span>95%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div id="pdfGrayscaleRow" class="flex items-center justify-between p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 transition-all duration-300 hover:border-slate-700">
+              <div class="pr-4">
+                <span class="text-sm font-medium text-slate-200 block">Grayscale Mode</span>
+                <span class="text-[11px] text-slate-400 mt-0.5 block">Strips color channels for extra 30% reduction</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="pdfGrayscaleToggle" type="checkbox" aria-label="Convert PDF to Grayscale" class="sr-only peer" />
+                <div aria-hidden="true" class="w-11 h-6 bg-slate-800 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all duration-300 peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+              </label>
+            </div>
+            <div class="flex items-center justify-between p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 transition-all duration-300 hover:border-slate-700">
+              <div class="pr-4">
+                <span class="text-sm font-medium text-slate-200 block">Strip Metadata</span>
+                <span class="text-[11px] text-slate-400 mt-0.5 block">Removes author, dates, and invisible tags</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="pdfStripMetaToggle" type="checkbox" checked aria-label="Strip PDF Metadata" class="sr-only peer" />
+                <div aria-hidden="true" class="w-11 h-6 bg-slate-800 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all duration-300 peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+              </label>
+            </div>
+          </div>
+
+          <div id="pdfLosslessNotice" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90 leading-relaxed shadow-inner">
+            <strong>Lossless Structure Mode:</strong> Rebuilds cross-reference tables using compressed object streams without rasterizing pages. Preserves selectable text and vector graphics perfectly.
+          </div>
+        </div>
+
+        <div id="officeSettingsPanel" class="hidden pt-5 border-t border-slate-800/80 space-y-5 animate-fade-in">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 m-0">2. Fine-Tune Settings</h3>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-950/50 border border-slate-800 space-y-2">
+            <label for="officeOutputFilename" class="text-xs font-medium text-slate-300 block">Output Filename</label>
+            <input id="officeOutputFilename" type="text" placeholder="document-compressed" aria-label="Office Output Filename" class="w-full sm:w-1/2 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-sm px-3 py-2 focus:outline-none focus:border-indigo-500 font-mono placeholder:text-slate-600 transition-colors" />
+          </div>
+
+          <div id="officeMediaControls" class="space-y-5 transition-opacity duration-300">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 p-4 rounded-xl bg-slate-950/50 border border-slate-800">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="officeMaxDimSelect" class="font-medium text-slate-300">Max Embedded Dimensions</label>
+                </div>
+                <select id="officeMaxDimSelect" aria-label="Office Max Embedded Dimensions" class="w-full rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-sm px-3 py-2.5 focus:outline-none focus:border-indigo-500 transition-colors">
+                  <option value="0">Original (No Resize)</option>
+                  <option value="2200">2200 px (High Quality)</option>
+                  <option value="1600">1600 px (Balanced)</option>
+                  <option value="1024">1024 px (Extreme)</option>
+                  <option value="800">800 px (Ultra Small)</option>
+                </select>
+              </div>
+              <div class="space-y-3 pt-1">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="officeQualitySlider" class="font-medium text-slate-300">Image Compression Quality</label>
+                  <span id="officeQualityValueLabel" class="font-mono font-semibold text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded" aria-live="polite"></span>
+                </div>
+                <input id="officeQualitySlider" type="range" min="20" max="95" step="1" aria-label="Office Image Compression Quality" class="w-full" />
+                <div class="flex justify-between text-[11px] text-slate-500 font-mono" aria-hidden="true">
+                  <span>20%</span>
+                  <span>57%</span>
+                  <span>95%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="flex items-center justify-between p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 transition-colors hover:border-slate-700">
+                <div class="pr-3">
+                  <span class="text-sm font-medium text-slate-200 block">Smart Opaque PNG → JPEG</span>
+                  <span class="text-[11px] text-slate-400 mt-0.5 block">Converts heavy flat PNGs while preserving XML</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="officeSmartPngToggle" type="checkbox" checked aria-label="Smart Opaque PNG to JPEG" class="sr-only peer" />
+                  <div aria-hidden="true" class="w-11 h-6 bg-slate-800 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all duration-300 peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+                </label>
+              </div>
+              <div class="flex items-center justify-between p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 transition-colors hover:border-slate-700">
+                <div class="pr-3">
+                  <span class="text-sm font-medium text-slate-200 block">Remove Meta & Thumbnails</span>
+                  <span class="text-[11px] text-slate-400 mt-0.5 block">Deletes docProps and cached preview images</span>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                  <input id="officeCleanMetaToggle" type="checkbox" checked aria-label="Remove Office Meta and Thumbnails" class="sr-only peer" />
+                  <div aria-hidden="true" class="w-11 h-6 bg-slate-800 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all duration-300 peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div id="officeLosslessNotice" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-200/90 leading-relaxed shadow-inner">
+            <strong>XML &amp; Deflate Only Mode:</strong> Keeps all embedded images at 100% original pixels and re-packs the OpenXML archive using maximum DEFLATE Level 9 compression.
+          </div>
+        </div>
+
+        <div id="imageSettingsPanel" class="hidden pt-5 border-t border-slate-800/80 space-y-5 animate-fade-in">
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 m-0">2. Fine-Tune Settings</h3>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-950/50 border border-slate-800">
+            <div class="space-y-2">
+              <label for="imgFormatSelect" class="text-xs font-medium text-slate-300 block">Output Format</label>
+              <select id="imgFormatSelect" aria-label="Image Output Format" class="w-full rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-sm px-3 py-2.5 focus:outline-none focus:border-indigo-500 transition-colors">
+                <option value="auto">Auto Smart (Smallest)</option>
+                <option value="image/webp">WebP (Modern)</option>
+                <option value="image/jpeg">JPEG (Universal)</option>
+                <option value="image/png">PNG (Lossless)</option>
+              </select>
+            </div>
+            <div class="space-y-2">
+              <label for="imgMaxDimSelect" class="text-xs font-medium text-slate-300 block">Max Dimension</label>
+              <select id="imgMaxDimSelect" aria-label="Image Max Dimension" class="w-full rounded-lg bg-slate-900 border border-slate-700 text-slate-200 text-sm px-3 py-2.5 focus:outline-none focus:border-indigo-500 transition-colors">
+                <option value="0">Original Size</option>
+                <option value="2560">2560 px (2K)</option>
+                <option value="1920">1920 px (FHD)</option>
+                <option value="1280">1280 px (Web)</option>
+                <option value="800">800 px (Compact)</option>
+              </select>
+            </div>
+            <div class="space-y-3 pt-1 sm:pt-0">
+              <div class="flex items-center justify-between text-xs">
+                <label for="imgQualitySlider" class="font-medium text-slate-300">Quality</label>
+                <span id="imgQualityValueLabel" class="font-mono font-semibold text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded" aria-live="polite"></span>
+              </div>
+              <input id="imgQualitySlider" type="range" min="10" max="98" step="1" aria-label="Image Compression Quality" class="w-full" />
+              <div class="flex justify-between text-[11px] text-slate-500 font-mono" aria-hidden="true">
+                <span>10%</span>
+                <span>54%</span>
+                <span>98%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center justify-between p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 transition-colors hover:border-slate-700">
+              <div class="pr-3">
+                <span class="text-sm font-medium text-slate-200 block">Convert to Grayscale</span>
+                <span class="text-[11px] text-slate-400 mt-0.5 block">Removes color data in-memory</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="imgGrayscaleToggle" type="checkbox" aria-label="Convert Image to Grayscale" class="sr-only peer" />
+                <div aria-hidden="true" class="w-11 h-6 bg-slate-800 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all duration-300 peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+              </label>
+            </div>
+            <div class="flex items-center justify-between p-4 rounded-xl bg-slate-950/70 border border-slate-800/90 transition-colors hover:border-slate-700">
+              <div class="pr-3">
+                <span class="text-sm font-medium text-slate-200 block">Smart Fallback</span>
+                <span class="text-[11px] text-slate-400 mt-0.5 block">Keep original if compressed is larger</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="imgSmartFallbackToggle" type="checkbox" checked aria-label="Smart Fallback" class="sr-only peer" />
+                <div aria-hidden="true" class="w-11 h-6 bg-slate-800 peer-focus:outline-none peer-focus:ring-2 peer-focus:ring-indigo-500/50 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all duration-300 peer-checked:bg-indigo-600 peer-checked:after:bg-white"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-4">
+          <button id="compressBtn" type="button" aria-label="Start Compression" disabled
+                  class="w-full py-4 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:bg-slate-800 disabled:text-slate-500 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition-all duration-300 active:scale-[0.98] flex items-center justify-center gap-3">
+            <svg aria-hidden="true" class="w-5 h-5 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" style="animation-duration: 2s;">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+            <span id="compressBtnText" class="tracking-wide">Compress Now</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="progressSection" aria-live="polite" class="hidden animate-slide-up rounded-2xl bg-slate-900 border border-indigo-500/40 p-5 sm:p-7 space-y-5 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center gap-3">
+              <span aria-hidden="true" class="w-3 h-3 rounded-full bg-indigo-400 animate-ping"></span>
+              <h3 id="progressStatusTitle" class="font-bold text-white text-base sm:text-lg m-0">Processing...</h3>
+            </div>
+            <p id="progressSubtext" class="text-xs text-slate-400 mt-1 font-mono">Initializing memory-safe pipeline...</p>
+          </div>
+          <button id="cancelBtn" type="button" aria-label="Cancel Compression Operation"
+                  class="self-start sm:self-center px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-semibold transition-all duration-200 active:scale-95 shadow-sm">
+            Cancel Operation
+          </button>
+        </div>
+        <div aria-hidden="true" class="w-full h-4 bg-slate-950 rounded-full overflow-hidden border border-slate-800 p-0.5 shadow-inner">
+          <div id="progressBarFill" class="h-full bg-gradient-to-r from-indigo-500 via-sky-500 to-emerald-400 rounded-full transition-all duration-200 relative overflow-hidden" style="width: 0%">
+            <div class="absolute inset-0 bg-white/20 w-full h-full transform -skew-x-12 translate-x-full animate-[shimmer_2s_infinite]"></div>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          <div class="p-3 sm:p-4 rounded-xl bg-slate-950/70 border border-slate-800/80 text-center">
+            <span class="text-[10px] sm:text-xs text-slate-400 block uppercase tracking-wider font-semibold">Progress</span>
+            <span id="pageProgressMetric" class="font-mono font-bold text-sm sm:text-base text-white mt-1 block">0 / 0</span>
+          </div>
+          <div class="p-3 sm:p-4 rounded-xl bg-slate-950/70 border border-slate-800/80 text-center">
+            <span class="text-[10px] sm:text-xs text-slate-400 block uppercase tracking-wider font-semibold">Est. Size</span>
+            <span id="liveSizeMetric" class="font-mono font-bold text-sm sm:text-base text-emerald-400 mt-1 block">--</span>
+          </div>
+          <div class="p-3 sm:p-4 rounded-xl bg-slate-950/70 border border-slate-800/80 text-center">
+            <span class="text-[10px] sm:text-xs text-slate-400 block uppercase tracking-wider font-semibold">Time Left</span>
+            <span id="etaMetric" class="font-mono font-bold text-sm sm:text-base text-indigo-300 mt-1 block">--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="resultSection" aria-live="polite" class="hidden animate-slide-up rounded-2xl bg-gradient-to-b from-slate-900 to-slate-925 border border-emerald-500/40 p-5 sm:p-7 space-y-6 shadow-2xl">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-800">
+          <div class="flex items-center gap-4">
+            <div aria-hidden="true" class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shadow-inner">
+              <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+            <div>
+              <h3 class="font-bold text-xl text-white m-0">Compression Complete</h3>
+              <p id="durationDisplay" class="text-xs text-slate-400 font-mono mt-0.5">Processed locally</p>
+            </div>
+          </div>
+          <span id="savedBadge" class="self-start sm:self-center px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-sm whitespace-nowrap shadow-sm">
+            -0% Saved
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="p-5 rounded-2xl bg-slate-950/80 border border-slate-800">
+            <span class="text-xs text-slate-400 uppercase tracking-wider font-bold">Original Size</span>
+            <p id="resultOriginalSize" class="text-3xl font-mono font-bold text-slate-300 mt-1.5">0 MB</p>
+          </div>
+          <div class="p-5 rounded-2xl bg-emerald-950/20 border border-emerald-500/30 relative overflow-hidden">
+            <div aria-hidden="true" class="absolute inset-0 bg-emerald-500/5 animate-pulse-slow"></div>
+            <span class="text-xs text-emerald-400 uppercase tracking-wider font-bold relative z-10">Compressed Size</span>
+            <p id="resultCompressedSize" class="text-3xl font-mono font-bold text-emerald-300 mt-1.5 relative z-10">0 MB</p>
+          </div>
+        </div>
+
+        <div id="singleImagePreviewBox" class="hidden space-y-3">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span class="font-bold uppercase tracking-wider">Visual Comparison</span>
+            <span id="singleImageDimInfo" class="font-mono text-indigo-300 bg-indigo-500/10 px-2 py-0.5 rounded"></span>
+          </div>
+          <div class="relative h-64 sm:h-80 w-full rounded-2xl border border-slate-700 overflow-hidden checkerboard-bg group select-none cursor-ew-resize touch-pan-y" id="comparisonContainer">
+            <img id="compImgAfter" class="absolute inset-0 w-full h-full object-contain pointer-events-none" alt="Compressed image preview" />
+            <div id="compImgBeforeClip" class="absolute inset-0 w-full h-full overflow-hidden border-r-2 border-white pointer-events-none" style="width: 50%;">
+              <img id="compImgBefore" class="absolute top-0 left-0 h-full object-contain pointer-events-none" style="width: 100vw; max-width: 832px;" alt="Original image preview" />
+            </div>
+            <div id="compSliderHandle" class="absolute top-0 bottom-0 w-1 bg-white cursor-ew-resize flex items-center justify-center pointer-events-none shadow-[0_0_10px_rgba(0,0,0,0.5)]" style="left: 50%;">
+              <div aria-hidden="true" class="w-8 h-8 bg-white rounded-full shadow-lg flex items-center justify-center transform -translate-x-1/2 text-slate-900">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+              </div>
+            </div>
+            <div aria-hidden="true" class="absolute top-3 left-3 px-2 py-1 rounded bg-black/60 backdrop-blur text-[10px] font-mono font-bold text-white pointer-events-none">ORIGINAL (<span id="sliderOrigSize"></span>)</div>
+            <div aria-hidden="true" class="absolute top-3 right-3 px-2 py-1 rounded bg-emerald-500/80 backdrop-blur text-[10px] font-mono font-bold text-white pointer-events-none">COMPRESSED (<span id="sliderCompSize"></span>)</div>
+          </div>
+        </div>
+
+        <div id="batchResultsBox" class="hidden space-y-3">
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span class="font-bold uppercase tracking-wider">Individual Files</span>
+            <span id="batchResultsCount" class="font-mono text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded">0 files</span>
+          </div>
+          <div id="batchResultsList" class="max-h-72 overflow-y-auto custom-scrollbar divide-y divide-slate-800/80 rounded-xl bg-slate-950/70 border border-slate-800 px-3"></div>
+        </div>
+
+        <div id="largerWarning" class="hidden p-4 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 leading-relaxed shadow-inner flex gap-3 items-start">
+          <svg aria-hidden="true" class="w-5 h-5 shrink-0 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          <div>Note: The output is slightly larger because the source was already heavily compressed or smart fallback triggered. Try adjusting settings.</div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+          <a id="downloadBtn" href="#" download="compressed" aria-label="Download Compressed File"
+             class="flex-1 py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-emerald-600/25 transition-all duration-300 active:scale-95 flex items-center justify-center gap-2.5 text-center">
+            <svg aria-hidden="true" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span id="downloadBtnText" class="truncate">Download File</span>
+          </a>
+          <a id="viewOutputBtn" href="#" target="_blank" aria-label="View Compressed File Output"
+             class="py-3.5 px-5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold text-sm border border-sky-500/30 transition-all duration-300 active:scale-95 flex items-center justify-center gap-2 shrink-0">
+            <svg aria-hidden="true" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span>View Output</span>
+          </a>
+          <button id="recompressBtn" type="button" aria-label="Adjust Settings and Recompress"
+                  class="py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm border border-slate-700 transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 shrink-0">
+            <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            Adjust
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-900 py-6 text-center text-xs text-slate-500 animate-fade-in" role="contentinfo">
+    <div class="max-w-4xl mx-auto px-4">
+      FileSqueeze Studio — Zero-Limit Browser Compression.<br/>
+      <span class="mt-2 inline-block font-mono text-[10px] text-slate-600 bg-slate-900 px-2 py-1 rounded">Ruger 2026</span>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+      const state = {
+        engine: null,
+        files: [],
+        sourceObjectUrls: [],
+        outputObjectUrls: [],
+        pageCount: 0,
+        officeStats: { mediaCount: 0, mediaBytes: 0, xmlBytes: 0 },
+        pdfPreset: 'balanced',
+        pdfDpi: 110,
+        pdfQuality: 65,
+        pdfGrayscale: false,
+        pdfStripMeta: true,
+        pdfPageRange: '',
+        officePreset: 'balanced',
+        officeMaxDim: 1600,
+        officeQuality: 72,
+        officeSmartPng: true,
+        officeCleanMeta: true,
+        imgPreset: 'balanced',
+        imgFormat: 'auto',
+        imgMaxDim: 0,
+        imgQuality: 75,
+        imgGrayscale: false,
+        imgSmartFallback: true,
+        isProcessing: false,
+        abortController: null,
+        presetsInitialized: false
+      };
+      const PDF_PRESETS = [
+        { key: 'extreme', name: 'Extreme', badge: 'Smallest', badgeClass: 'bg-emerald-500/15 text-emerald-300', sub: '72 DPI • 45% Quality', desc: 'Maximum shrink for huge scans', dpi: 72, quality: 45 },
+        { key: 'balanced', name: 'Balanced', badge: 'Best', badgeClass: 'bg-indigo-500/25 text-indigo-200', sub: '110 DPI • 65% Quality', desc: 'Sharp text & compact size', dpi: 110, quality: 65 },
+        { key: 'high', name: 'High Quality', badge: 'Crisp', badgeClass: 'bg-slate-800 text-slate-300', sub: '150 DPI • 80% Quality', desc: 'Great for printing & diagrams', dpi: 150, quality: 80 },
+        { key: 'lossless', name: 'Lossless Only', badge: 'Vector', badgeClass: 'bg-amber-500/15 text-amber-300', sub: 'Object Streams', desc: 'Keeps selectable vector text', dpi: 110, quality: 65 }
+      ];
+      const OFFICE_PRESETS = [
+        { key: 'extreme', name: 'Extreme', badge: 'Smallest', badgeClass: 'bg-emerald-500/15 text-emerald-300', sub: '1024px • 55% Quality', desc: 'Shrinks heavy decks & docs fast', maxDim: 1024, quality: 55 },
+        { key: 'balanced', name: 'Balanced', badge: 'Best', badgeClass: 'bg-indigo-500/25 text-indigo-200', sub: '1600px • 72% Quality', desc: 'Crisp slides & smart PNG→JPG', maxDim: 1600, quality: 72 },
+        { key: 'high', name: 'High Quality', badge: 'Crisp', badgeClass: 'bg-slate-800 text-slate-300', sub: '2200px • 85% Quality', desc: 'Retains high-res visuals', maxDim: 2200, quality: 85 },
+        { key: 'lossless', name: 'XML & Deflate', badge: 'Lossless', badgeClass: 'bg-amber-500/15 text-amber-300', sub: 'Level 9 ZIP Packing', desc: 'Zero pixel changes to media', maxDim: 0, quality: 100 }
+      ];
+      const IMAGE_PRESETS = [
+        { key: 'extreme', name: 'Extreme', badge: 'Smallest', badgeClass: 'bg-emerald-500/15 text-emerald-300', sub: '1280px • 55% Quality', desc: 'Ultra-light web & chat sharing', maxDim: 1280, quality: 55 },
+        { key: 'balanced', name: 'Balanced', badge: 'Best', badgeClass: 'bg-indigo-500/25 text-indigo-200', sub: 'Original • 75% Quality', desc: 'Ideal quality-to-size ratio', maxDim: 0, quality: 75 },
+        { key: 'high', name: 'High Quality', badge: 'Crisp', badgeClass: 'bg-slate-800 text-slate-300', sub: 'Original • 88% Quality', desc: 'Near-lossless visual fidelity', maxDim: 0, quality: 88 },
+        { key: 'webp', name: 'WebP Max', badge: 'Modern', badgeClass: 'bg-emerald-500/15 text-emerald-300', sub: '1920px • WebP 75%', desc: 'Next-gen compression format', maxDim: 1920, quality: 75 }
+      ];
+      const els = {
+        errorBanner: document.getElementById('errorBanner'),
+        errorTitle: document.getElementById('errorTitle'),
+        errorMessage: document.getElementById('errorMessage'),
+        dismissErrorBtn: document.getElementById('dismissErrorBtn'),
+        dropzoneSection: document.getElementById('dropzoneSection'),
+        dropzone: document.getElementById('dropzone'),
+        fileInput: document.getElementById('fileInput'),
+        workspaceSection: document.getElementById('workspaceSection'),
+        fileTypeBadgeBox: document.getElementById('fileTypeBadgeBox'),
+        fileTypeBadgeText: document.getElementById('fileTypeBadgeText'),
+        fileNameDisplay: document.getElementById('fileNameDisplay'),
+        fileSizeDisplay: document.getElementById('fileSizeDisplay'),
+        fileMetaDetailDisplay: document.getElementById('fileMetaDetailDisplay'),
+        changeFileBtn: document.getElementById('changeFileBtn'),
+        officeBreakdownCard: document.getElementById('officeBreakdownCard'),
+        officeMediaCount: document.getElementById('officeMediaCount'),
+        officeMediaSize: document.getElementById('officeMediaSize'),
+        officeXmlSize: document.getElementById('officeXmlSize'),
+        batchQueueCard: document.getElementById('batchQueueCard'),
+        batchQueueSummary: document.getElementById('batchQueueSummary'),
+        batchQueueList: document.getElementById('batchQueueList'),
+        addMoreFilesInput: document.getElementById('addMoreFilesInput'),
+        addMoreFilesBtn: document.getElementById('addMoreFilesBtn'),
+        clearQueueBtn: document.getElementById('clearQueueBtn'),
+        controlsCard: document.getElementById('controlsCard'),
+        activeModeBadge: document.getElementById('activeModeBadge'),
+        presetGrid: document.getElementById('presetGrid'),
+        pdfSettingsPanel: document.getElementById('pdfSettingsPanel'),
+        pdfPageRange: document.getElementById('pdfPageRange'),
+        pdfOutputFilename: document.getElementById('pdfOutputFilename'),
+        pdfRasterSliders: document.getElementById('pdfRasterSliders'),
+        pdfDpiSlider: document.getElementById('pdfDpiSlider'),
+        pdfDpiValueLabel: document.getElementById('pdfDpiValueLabel'),
+        pdfQualitySlider: document.getElementById('pdfQualitySlider'),
+        pdfQualityValueLabel: document.getElementById('pdfQualityValueLabel'),
+        pdfGrayscaleRow: document.getElementById('pdfGrayscaleRow'),
+        pdfGrayscaleToggle: document.getElementById('pdfGrayscaleToggle'),
+        pdfStripMetaToggle: document.getElementById('pdfStripMetaToggle'),
+        pdfLosslessNotice: document.getElementById('pdfLosslessNotice'),
+        officeSettingsPanel: document.getElementById('officeSettingsPanel'),
+        officeOutputFilename: document.getElementById('officeOutputFilename'),
+        officeMediaControls: document.getElementById('officeMediaControls'),
+        officeMaxDimSelect: document.getElementById('officeMaxDimSelect'),
+        officeQualitySlider: document.getElementById('officeQualitySlider'),
+        officeQualityValueLabel: document.getElementById('officeQualityValueLabel'),
+        officeSmartPngToggle: document.getElementById('officeSmartPngToggle'),
+        officeCleanMetaToggle: document.getElementById('officeCleanMetaToggle'),
+        officeLosslessNotice: document.getElementById('officeLosslessNotice'),
+        imageSettingsPanel: document.getElementById('imageSettingsPanel'),
+        imgFormatSelect: document.getElementById('imgFormatSelect'),
+        imgMaxDimSelect: document.getElementById('imgMaxDimSelect'),
+        imgQualitySlider: document.getElementById('imgQualitySlider'),
+        imgQualityValueLabel: document.getElementById('imgQualityValueLabel'),
+        imgGrayscaleToggle: document.getElementById('imgGrayscaleToggle'),
+        imgSmartFallbackToggle: document.getElementById('imgSmartFallbackToggle'),
+        compressBtn: document.getElementById('compressBtn'),
+        compressBtnText: document.getElementById('compressBtnText'),
+        progressSection: document.getElementById('progressSection'),
+        progressStatusTitle: document.getElementById('progressStatusTitle'),
+        progressSubtext: document.getElementById('progressSubtext'),
+        cancelBtn: document.getElementById('cancelBtn'),
+        progressBarFill: document.getElementById('progressBarFill'),
+        pageProgressMetric: document.getElementById('pageProgressMetric'),
+        liveSizeMetric: document.getElementById('liveSizeMetric'),
+        etaMetric: document.getElementById('etaMetric'),
+        resultSection: document.getElementById('resultSection'),
+        durationDisplay: document.getElementById('durationDisplay'),
+        savedBadge: document.getElementById('savedBadge'),
+        resultOriginalSize: document.getElementById('resultOriginalSize'),
+        resultCompressedSize: document.getElementById('resultCompressedSize'),
+        singleImagePreviewBox: document.getElementById('singleImagePreviewBox'),
+        singleImageDimInfo: document.getElementById('singleImageDimInfo'),
+        comparisonContainer: document.getElementById('comparisonContainer'),
+        compImgAfter: document.getElementById('compImgAfter'),
+        compImgBeforeClip: document.getElementById('compImgBeforeClip'),
+        compImgBefore: document.getElementById('compImgBefore'),
+        compSliderHandle: document.getElementById('compSliderHandle'),
+        sliderOrigSize: document.getElementById('sliderOrigSize'),
+        sliderCompSize: document.getElementById('sliderCompSize'),
+        batchResultsBox: document.getElementById('batchResultsBox'),
+        batchResultsCount: document.getElementById('batchResultsCount'),
+        batchResultsList: document.getElementById('batchResultsList'),
+        largerWarning: document.getElementById('largerWarning'),
+        downloadBtn: document.getElementById('downloadBtn'),
+        downloadBtnText: document.getElementById('downloadBtnText'),
+        viewOutputBtn: document.getElementById('viewOutputBtn'),
+        recompressBtn: document.getElementById('recompressBtn')
+      };
+      function formatBytes(bytes) {
+        if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+        const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+        const k = 1024;
+        const i = Math.min(Math.floor(Math.log(bytes) / Math.log(k)), units.length - 1);
+        const value = bytes / Math.pow(k, i);
+        return `${value.toFixed(i >= 2 ? 2 : 1)} ${units[i]}`;
+      }
+      function formatDuration(seconds) {
+        if (!Number.isFinite(seconds) || seconds < 0) return '--:--';
+        const s = Math.ceil(seconds);
+        const mins = Math.floor(s / 60);
+        const secs = s % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+      function showError(title, message) {
+        els.errorTitle.textContent = title;
+        els.errorMessage.textContent = message;
+        els.errorBanner.classList.remove('hidden');
+      }
+      function hideError() {
+        els.errorBanner.classList.add('hidden');
+      }
+      els.dismissErrorBtn.addEventListener('click', hideError);
+      function cleanupUrls() {
+        state.sourceObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+        state.sourceObjectUrls = [];
+        state.outputObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+        state.outputObjectUrls = [];
+      }
+      function cleanupOutputUrls() {
+        state.outputObjectUrls.forEach((u) => URL.revokeObjectURL(u));
+        state.outputObjectUrls = [];
+      }
+      function detectFileCategory(file) {
+        const name = file.name.toLowerCase();
+        const type = (file.type || '').toLowerCase();
+        if (type === 'application/pdf' || name.endsWith('.pdf')) return 'pdf';
+        if (type === 'application/vnd.openxmlformats-officedocument.presentationml.presentation' || name.endsWith('.pptx')) return 'pptx';
+        if (type === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || name.endsWith('.docx')) return 'docx';
+        if (type.startsWith('image/') || /\.(jpg|jpeg|png|webp|bmp|gif)$/i.test(name)) return 'image';
+        return 'unknown';
+      }
+      function parsePageRange(rangeStr, maxPages) {
+        if (!rangeStr.trim()) return Array.from({ length: maxPages }, (_, i) => i + 1);
+        const pages = new Set();
+        const parts = rangeStr.split(',');
+        for (const p of parts) {
+          const t = p.trim();
+          if (!t) continue;
+          if (t.includes('-')) {
+            const [s, e] = t.split('-').map(Number);
+            if (!isNaN(s) && !isNaN(e)) {
+              const start = Math.max(1, Math.min(s, e));
+              const end = Math.min(maxPages, Math.max(s, e));
+              for (let i = start; i <= end; i++) pages.add(i);
+            }
+          } else {
+            const n = Number(t);
+            if (!isNaN(n) && n >= 1 && n <= maxPages) pages.add(n);
+          }
+        }
+        const arr = Array.from(pages).sort((a, b) => a - b);
+        return arr.length > 0 ? arr : Array.from({ length: maxPages }, (_, i) => i + 1);
+      }
+      function updatePageRangeSummary() {
+        if (state.engine !== 'pdf' || state.pageCount === 0) return;
+        const arr = parsePageRange(els.pdfPageRange.value, state.pageCount);
+        if (arr.length === state.pageCount) {
+          els.fileMetaDetailDisplay.textContent = `${state.pageCount.toLocaleString()} pages`;
+        } else {
+          els.fileMetaDetailDisplay.textContent = `${arr.length} of ${state.pageCount} pages selected`;
+        }
+      }
+      els.pdfPageRange.addEventListener('input', updatePageRangeSummary);
+      function animateSliderValue(slider, labelElem, targetValue, suffix = '', duration = 400) {
+        const startValue = parseFloat(slider.value) || 0;
+        const endValue = parseFloat(targetValue);
+        if (slider._animId) cancelAnimationFrame(slider._animId);
+        if (startValue === endValue) {
+          slider.value = endValue;
+          if (labelElem) labelElem.textContent = `${endValue}${suffix}`;
+          return;
+        }
+        const startTime = performance.now();
+        function update(currentTime) {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / duration, 1);
+          const ease = 1 - Math.pow(1 - progress, 3);
+          const currentVal = Math.round(startValue + (endValue - startValue) * ease);
+          slider.value = currentVal;
+          if (labelElem) labelElem.textContent = `${currentVal}${suffix}`;
+          if (progress < 1) {
+            slider._animId = requestAnimationFrame(update);
+          } else {
+            slider.value = endValue;
+            if (labelElem) labelElem.textContent = `${endValue}${suffix}`;
+            slider._animId = null;
+          }
+        }
+        slider._animId = requestAnimationFrame(update);
+      }
+      function initPresets() {
+        if (state.presetsInitialized) return;
+        let presets = [];
+        if (state.engine === 'pdf') presets = PDF_PRESETS;
+        else if (state.engine === 'pptx' || state.engine === 'docx') presets = OFFICE_PRESETS;
+        else if (state.engine === 'image') presets = IMAGE_PRESETS;
+        els.presetGrid.innerHTML = presets.map((p) => `
+          <button type="button" data-preset="${p.key}" aria-label="${p.name} Compression Profile" class="preset-btn text-left p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-600 transition-all duration-300 active:scale-[0.97] group">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-sm text-white group-hover:text-indigo-300 transition-colors">${p.name}</span>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded shrink-0 ${p.badgeClass}">${p.badge}</span>
+            </div>
+            <p class="text-[11px] font-medium text-slate-300 mt-1">${p.sub}</p>
+            <p class="text-[10px] text-slate-500 mt-1.5 leading-snug">${p.desc}</p>
+          </button>
+        `).join('');
+        els.presetGrid.querySelectorAll('.preset-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            if (state.isProcessing) return;
+            const key = btn.dataset.preset;
+            if (state.engine === 'pdf') {
+              const p = PDF_PRESETS.find((x) => x.key === key);
+              if (p) { state.pdfPreset = p.key; state.pdfDpi = p.dpi; state.pdfQuality = p.quality; }
+            } else if (state.engine === 'pptx' || state.engine === 'docx') {
+              const p = OFFICE_PRESETS.find((x) => x.key === key);
+              if (p) { state.officePreset = p.key; state.officeMaxDim = p.maxDim; state.officeQuality = p.quality; }
+            } else if (state.engine === 'image') {
+              const p = IMAGE_PRESETS.find((x) => x.key === key);
+              if (p) {
+                state.imgPreset = p.key; state.imgMaxDim = p.maxDim; state.imgQuality = p.quality;
+                if (p.key === 'webp') state.imgFormat = 'image/webp';
+                else if (state.imgFormat === 'image/webp' && p.key !== 'webp') state.imgFormat = 'auto';
+              }
+            }
+            updateStateUI(true);
+          });
+        });
+        state.presetsInitialized = true;
+      }
+      function updateActivePresetButton() {
+        let activeKey = '';
+        if (state.engine === 'pdf') activeKey = state.pdfPreset;
+        else if (state.engine === 'pptx' || state.engine === 'docx') activeKey = state.officePreset;
+        else if (state.engine === 'image') activeKey = state.imgPreset;
+        els.presetGrid.querySelectorAll('.preset-btn').forEach(btn => {
+          if (btn.dataset.preset === activeKey) {
+            btn.className = "preset-btn text-left p-3.5 rounded-xl border-2 border-indigo-500 bg-indigo-500/10 shadow-[0_0_15px_rgba(99,102,241,0.15)] transition-all duration-300 active:scale-[0.97] group";
+          } else {
+            btn.className = "preset-btn text-left p-3.5 rounded-xl border border-slate-800 bg-slate-950/60 hover:border-slate-600 hover:bg-slate-900/80 transition-all duration-300 active:scale-[0.97] group";
+          }
+        });
+      }
+      function updateStateUI(animate = false) {
+        els.pdfSettingsPanel.classList.add('hidden');
+        els.officeSettingsPanel.classList.add('hidden');
+        els.imageSettingsPanel.classList.add('hidden');
+        if (state.engine === 'pdf') {
+          els.pdfSettingsPanel.classList.remove('hidden');
+          if (animate) {
+            animateSliderValue(els.pdfDpiSlider, els.pdfDpiValueLabel, state.pdfDpi, ' DPI');
+            animateSliderValue(els.pdfQualitySlider, els.pdfQualityValueLabel, state.pdfQuality, '%');
+          } else {
+            if (els.pdfDpiSlider._animId) cancelAnimationFrame(els.pdfDpiSlider._animId);
+            if (els.pdfQualitySlider._animId) cancelAnimationFrame(els.pdfQualitySlider._animId);
+            els.pdfDpiSlider.value = state.pdfDpi;
+            els.pdfDpiValueLabel.textContent = `${state.pdfDpi} DPI`;
+            els.pdfQualitySlider.value = state.pdfQuality;
+            els.pdfQualityValueLabel.textContent = `${state.pdfQuality}%`;
+          }
+          els.pdfGrayscaleToggle.checked = state.pdfGrayscale;
+          els.pdfStripMetaToggle.checked = state.pdfStripMeta;
+          if (state.pdfPreset === 'lossless') {
+            els.pdfRasterSliders.classList.add('opacity-40', 'pointer-events-none');
+            els.pdfGrayscaleRow.classList.add('opacity-40', 'pointer-events-none');
+            els.pdfLosslessNotice.classList.remove('hidden');
+            els.activeModeBadge.textContent = 'Lossless Structure (Vector Safe)';
+          } else {
+            els.pdfRasterSliders.classList.remove('opacity-40', 'pointer-events-none');
+            els.pdfGrayscaleRow.classList.remove('opacity-40', 'pointer-events-none');
+            els.pdfLosslessNotice.classList.add('hidden');
+            const label = PDF_PRESETS.find((p) => p.key === state.pdfPreset)?.name || 'Custom';
+            els.activeModeBadge.textContent = `${label} (${state.pdfDpi}DPI • ${state.pdfQuality}%${state.pdfGrayscale ? ' • B&W' : ''})`;
+          }
+          els.compressBtnText.textContent = 'Compress PDF Now';
+        } else if (state.engine === 'pptx' || state.engine === 'docx') {
+          els.officeSettingsPanel.classList.remove('hidden');
+          els.officeMaxDimSelect.value = String(state.officeMaxDim);
+          if (animate) {
+            animateSliderValue(els.officeQualitySlider, els.officeQualityValueLabel, state.officeQuality, '%');
+          } else {
+            if (els.officeQualitySlider._animId) cancelAnimationFrame(els.officeQualitySlider._animId);
+            els.officeQualitySlider.value = state.officeQuality;
+            els.officeQualityValueLabel.textContent = `${state.officeQuality}%`;
+          }
+          els.officeSmartPngToggle.checked = state.officeSmartPng;
+          els.officeCleanMetaToggle.checked = state.officeCleanMeta;
+          if (state.officePreset === 'lossless') {
+            els.officeMediaControls.classList.add('opacity-40', 'pointer-events-none');
+            els.officeLosslessNotice.classList.remove('hidden');
+            els.activeModeBadge.textContent = 'XML & Deflate Level 9 (Lossless)';
+          } else {
+            els.officeMediaControls.classList.remove('opacity-40', 'pointer-events-none');
+            els.officeLosslessNotice.classList.add('hidden');
+            const label = OFFICE_PRESETS.find((p) => p.key === state.officePreset)?.name || 'Custom';
+            const dimText = state.officeMaxDim === 0 ? 'Orig px' : `${state.officeMaxDim}px`;
+            els.activeModeBadge.textContent = `${label} (${dimText} • ${state.officeQuality}%)`;
+          }
+          els.compressBtnText.textContent = `Compress ${state.engine.toUpperCase()} Now`;
+        } else if (state.engine === 'image') {
+          els.imageSettingsPanel.classList.remove('hidden');
+          els.imgFormatSelect.value = state.imgFormat;
+          els.imgMaxDimSelect.value = String(state.imgMaxDim);
+          if (animate) {
+            animateSliderValue(els.imgQualitySlider, els.imgQualityValueLabel, state.imgQuality, '%');
+          } else {
+            if (els.imgQualitySlider._animId) cancelAnimationFrame(els.imgQualitySlider._animId);
+            els.imgQualitySlider.value = state.imgQuality;
+            els.imgQualityValueLabel.textContent = `${state.imgQuality}%`;
+          }
+          els.imgGrayscaleToggle.checked = state.imgGrayscale;
+          els.imgSmartFallbackToggle.checked = state.imgSmartFallback;
+          const label = IMAGE_PRESETS.find((p) => p.key === state.imgPreset)?.name || 'Custom';
+          const fmtNames = { auto: 'Auto', 'image/webp': 'WebP', 'image/jpeg': 'JPEG', 'image/png': 'PNG' };
+          const dimText = state.imgMaxDim === 0 ? 'Orig' : `${state.imgMaxDim}px`;
+          els.activeModeBadge.textContent = `${label} (${fmtNames[state.imgFormat]} • ${dimText} • ${state.imgQuality}%)`;
+          els.compressBtnText.textContent = state.files.length > 1 ? `Compress ${state.files.length} Images` : 'Compress Image Now';
+        }
+        updateActivePresetButton();
+      }
+      els.pdfDpiSlider.addEventListener('input', (e) => { state.pdfDpi = parseInt(e.target.value, 10); state.pdfPreset = 'custom'; updateStateUI(); });
+      els.pdfQualitySlider.addEventListener('input', (e) => { state.pdfQuality = parseInt(e.target.value, 10); state.pdfPreset = 'custom'; updateStateUI(); });
+      els.pdfGrayscaleToggle.addEventListener('change', (e) => { state.pdfGrayscale = e.target.checked; state.pdfPreset = 'custom'; updateStateUI(); });
+      els.pdfStripMetaToggle.addEventListener('change', (e) => { state.pdfStripMeta = e.target.checked; updateStateUI(); });
+      els.officeMaxDimSelect.addEventListener('change', (e) => { state.officeMaxDim = parseInt(e.target.value, 10); state.officePreset = 'custom'; updateStateUI(); });
+      els.officeQualitySlider.addEventListener('input', (e) => { state.officeQuality = parseInt(e.target.value, 10); state.officePreset = 'custom'; updateStateUI(); });
+      els.officeSmartPngToggle.addEventListener('change', (e) => { state.officeSmartPng = e.target.checked; updateStateUI(); });
+      els.officeCleanMetaToggle.addEventListener('change', (e) => { state.officeCleanMeta = e.target.checked; updateStateUI(); });
+      els.imgFormatSelect.addEventListener('change', (e) => { state.imgFormat = e.target.value; state.imgPreset = 'custom'; updateStateUI(); });
+      els.imgMaxDimSelect.addEventListener('change', (e) => { state.imgMaxDim = parseInt(e.target.value, 10); state.imgPreset = 'custom'; updateStateUI(); });
+      els.imgQualitySlider.addEventListener('input', (e) => { state.imgQuality = parseInt(e.target.value, 10); state.imgPreset = 'custom'; updateStateUI(); });
+      els.imgGrayscaleToggle.addEventListener('change', (e) => { state.imgGrayscale = e.target.checked; state.imgPreset = 'custom'; updateStateUI(); });
+      els.imgSmartFallbackToggle.addEventListener('change', (e) => { state.imgSmartFallback = e.target.checked; updateStateUI(); });
+      function renderBatchQueue() {
+        const totalBytes = state.files.reduce((acc, f) => acc + f.size, 0);
+        els.batchQueueSummary.textContent = `${state.files.length} files (${formatBytes(totalBytes)})`;
+        els.fileSizeDisplay.textContent = formatBytes(totalBytes);
+        els.fileNameDisplay.textContent = `${state.files.length} Images Selected`;
+        els.batchQueueList.innerHTML = state.files.map((f, idx) => `
+          <div class="py-2.5 flex items-center justify-between gap-3 text-xs group hover:bg-slate-900/50 transition-colors px-1">
+            <span class="text-slate-300 truncate font-medium flex-1">${idx + 1}. ${escapeHtml(f.name)}</span>
+            <div class="flex items-center gap-3 shrink-0">
+              <span class="font-mono text-slate-400">${formatBytes(f.size)}</span>
+              <button type="button" data-idx="${idx}" aria-label="Remove Image" class="remove-queue-btn text-rose-400/50 hover:text-rose-400 transition-colors p-1" title="Remove">
+                <svg aria-hidden="true" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+        `).join('');
+        els.batchQueueList.querySelectorAll('.remove-queue-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            const idx = parseInt(e.currentTarget.dataset.idx, 10);
+            state.files.splice(idx, 1);
+            if (state.files.length === 0) resetToDropzone();
+            else {
+              renderBatchQueue();
+              updateStateUI();
+            }
+          });
+        });
+      }
+      els.addMoreFilesBtn.addEventListener('click', () => els.addMoreFilesInput.click());
+      els.addMoreFilesInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length > 0) {
+          const newFiles = Array.from(e.target.files).filter(f => detectFileCategory(f) === 'image');
+          if (newFiles.length > 0) {
+            state.files.push(...newFiles);
+            renderBatchQueue();
+            updateStateUI();
+          }
+        }
+        e.target.value = '';
+      });
+      els.clearQueueBtn.addEventListener('click', () => resetToDropzone());
+      async function handleFilesSelected(fileList) {
+        hideError();
+        const filesArr = Array.from(fileList || []);
+        if (!filesArr.length) return;
+        const categorized = filesArr.map((f) => ({ file: f, cat: detectFileCategory(f) }));
+        const validFiles = categorized.filter((item) => item.cat !== 'unknown');
+        if (!validFiles.length) {
+          showError('Unsupported Format', 'Please choose a PDF, PPTX, DOCX, or Image file.');
+          return;
+        }
+        cleanupUrls();
+        const docItem = validFiles.find((item) => ['pdf', 'pptx', 'docx'].includes(item.cat));
+        if (docItem) {
+          state.engine = docItem.cat;
+          state.files = [docItem.file];
+        } else {
+          state.engine = 'image';
+          state.files = validFiles.filter((item) => item.cat === 'image').map((item) => item.file);
+        }
+        state.presetsInitialized = false;
+        els.dropzoneSection.classList.add('hidden');
+        els.workspaceSection.classList.remove('hidden');
+        els.controlsCard.classList.remove('hidden');
+        els.progressSection.classList.add('hidden');
+        els.resultSection.classList.add('hidden');
+        els.officeBreakdownCard.classList.add('hidden');
+        els.batchQueueCard.classList.add('hidden');
+        els.compressBtn.disabled = true;
+        const badgeStyles = {
+          pdf: { text: 'PDF', cls: 'bg-rose-500/15 border-rose-500/30 text-rose-400', txtCls: 'text-rose-400' },
+          pptx: { text: 'PPTX', cls: 'bg-amber-500/15 border-amber-500/30 text-amber-400', txtCls: 'text-amber-400' },
+          docx: { text: 'DOCX', cls: 'bg-sky-500/15 border-sky-500/30 text-sky-400', txtCls: 'text-sky-400' },
+          image: { text: state.files.length > 1 ? 'BATCH' : 'IMG', cls: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400', txtCls: 'text-emerald-400' }
+        };
+        const st = badgeStyles[state.engine];
+        els.fileTypeBadgeBox.className = `w-14 h-14 rounded-xl border flex items-center justify-center shrink-0 overflow-hidden relative group ${st.cls}`;
+        els.fileTypeBadgeBox.innerHTML = `<span class="font-mono font-bold text-xs absolute z-10 drop-shadow-md ${st.txtCls}">${st.text}</span><div class="absolute inset-0 bg-black/40 z-0 hidden"></div>`;
+        const totalBytes = state.files.reduce((acc, f) => acc + f.size, 0);
+        els.fileSizeDisplay.textContent = formatBytes(totalBytes);
+        if (state.files.length === 1) {
+          els.fileNameDisplay.textContent = state.files[0].name;
+          els.fileNameDisplay.title = state.files[0].name;
+        } else {
+          els.fileNameDisplay.textContent = `${state.files.length} Images Selected`;
+          els.fileNameDisplay.title = state.files.map((f) => f.name).join(', ');
+        }
+        initPresets();
+        updateStateUI();
+        if (state.engine === 'pdf') {
+          const pdfFile = state.files[0];
+          els.pdfOutputFilename.value = pdfFile.name.replace(/\.pdf$/i, '-compressed.pdf');
+          const url = URL.createObjectURL(pdfFile);
+          state.sourceObjectUrls.push(url);
+          els.fileMetaDetailDisplay.textContent = 'Inspecting PDF...';
+          let pdfDoc = null;
+          try {
+            let loadingTask;
+            try {
+              loadingTask = pdfjsLib.getDocument({ url, disableAutoFetch: true, disableStream: false });
+              pdfDoc = await loadingTask.promise;
+            } catch (_) {
+              const pdfBuf = await pdfFile.arrayBuffer();
+              loadingTask = pdfjsLib.getDocument({ data: new Uint8Array(pdfBuf) });
+              pdfDoc = await loadingTask.promise;
+            }
+            state.pageCount = pdfDoc.numPages;
+            updatePageRangeSummary();
+            try {
+              const page = await pdfDoc.getPage(1);
+              const viewport = page.getViewport({ scale: 0.3 });
+              const thumbCanvas = document.createElement('canvas');
+              thumbCanvas.width = viewport.width;
+              thumbCanvas.height = viewport.height;
+              const tCtx = thumbCanvas.getContext('2d', { alpha: false });
+              tCtx.fillStyle = '#ffffff';
+              tCtx.fillRect(0, 0, viewport.width, viewport.height);
+              await page.render({ canvasContext: tCtx, viewport }).promise;
+              const imgDataUrl = thumbCanvas.toDataURL('image/jpeg', 0.8);
+              els.fileTypeBadgeBox.innerHTML = `
+                <img src="${imgDataUrl}" alt="PDF Thumbnail preview" class="w-full h-full object-cover absolute inset-0 z-0" />
+                <div aria-hidden="true" class="absolute inset-0 bg-black/50 z-10"></div>
+                <span aria-hidden="true" class="font-mono font-bold text-[10px] text-white absolute z-20">PDF</span>
+              `;
+            } catch(e) {}
+            els.compressBtn.disabled = false;
+          } catch (err) {
+            resetToDropzone();
+            showError('PDF Error', err?.name === 'PasswordException' ? 'PDF is encrypted.' : 'Invalid PDF file.');
+          } finally {
+            if (pdfDoc) await pdfDoc.destroy();
+          }
+        } else if (state.engine === 'pptx' || state.engine === 'docx') {
+          const officeFile = state.files[0];
+          const ext = state.engine;
+          els.officeOutputFilename.value = officeFile.name.replace(new RegExp(`\\.${ext}$`, 'i'), `-compressed.${ext}`);
+          els.fileMetaDetailDisplay.textContent = 'Scanning archive...';
+          try {
+            const officeBuf = await officeFile.arrayBuffer();
+            const zip = await JSZip.loadAsync(officeBuf);
+            const mediaPrefix = ext === 'pptx' ? 'ppt/media/' : 'word/media/';
+            let mediaCount = 0, otherMediaCount = 0, mediaBytes = 0, xmlBytes = 0;
+            zip.forEach((relPath, entry) => {
+              if (entry.dir) return;
+              const size = (entry._data && entry._data.uncompressedSize) || 0;
+              if (relPath.startsWith(mediaPrefix)) {
+                if (/\.(jpg|jpeg|png|webp|bmp)$/i.test(relPath)) mediaCount++;
+                else otherMediaCount++;
+                mediaBytes += size;
+              } else xmlBytes += size;
+            });
+            state.officeStats = { mediaCount, otherMediaCount, mediaBytes, xmlBytes };
+            const total = mediaBytes + xmlBytes;
+            const pct = total > 0 ? Math.round((mediaBytes / total) * 100) : 0;
+            const mediaSummary = otherMediaCount > 0 ? `${mediaCount} images + ${otherMediaCount} video/other` : `${mediaCount} images`;
+            els.fileMetaDetailDisplay.textContent = mediaSummary;
+            els.officeMediaCount.textContent = mediaSummary;
+            els.officeMediaSize.textContent = `${formatBytes(mediaBytes)} (${pct}%)`;
+            els.officeXmlSize.textContent = formatBytes(xmlBytes);
+            els.officeBreakdownCard.classList.remove('hidden');
+            els.compressBtn.disabled = false;
+          } catch (err) {
+            resetToDropzone();
+            showError('Invalid Archive', 'Could not read OpenXML structure.');
+          }
+        } else if (state.engine === 'image') {
+          if (state.files.length === 1) {
+            els.fileMetaDetailDisplay.textContent = 'Ready';
+          } else {
+            renderBatchQueue();
+            els.batchQueueCard.classList.remove('hidden');
+            els.fileMetaDetailDisplay.textContent = `${state.files.length} images queued`;
+          }
+          els.compressBtn.disabled = false;
+        }
+      }
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+      function resetToDropzone() {
+        cleanupUrls();
+        state.files = [];
+        state.engine = null;
+        els.fileInput.value = '';
+        els.workspaceSection.classList.add('hidden');
+        els.dropzoneSection.classList.remove('hidden');
+        hideError();
+      }
+      els.dropzone.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); els.fileInput.click(); } });
+      els.fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files.length) {
+          handleFilesSelected(e.target.files);
+          e.target.value = '';
+        }
+      });
+      ['dragenter', 'dragover'].forEach(eName => {
+        els.dropzone.addEventListener(eName, (e) => {
+          e.preventDefault(); e.stopPropagation();
+          els.dropzone.classList.add('border-indigo-500', 'bg-slate-900', 'scale-[1.02]');
+        });
+      });
+      ['dragleave', 'drop'].forEach(eName => {
+        els.dropzone.addEventListener(eName, (e) => {
+          e.preventDefault(); e.stopPropagation();
+          els.dropzone.classList.remove('border-indigo-500', 'bg-slate-900', 'scale-[1.02]');
+        });
+      });
+      els.dropzone.addEventListener('drop', (e) => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) handleFilesSelected(e.dataTransfer.files); });
+      els.changeFileBtn.addEventListener('click', () => { if (!state.isProcessing) resetToDropzone(); });
+      els.recompressBtn.addEventListener('click', () => { els.resultSection.classList.add('hidden'); els.controlsCard.classList.remove('hidden'); els.controlsCard.classList.add('animate-slide-up'); });
+      els.cancelBtn.addEventListener('click', () => { if (state.abortController) state.abortController.abort(); });
+      function applyGrayscaleFilter(ctx, width, height) {
+        const imgData = ctx.getImageData(0, 0, width, height);
+        const data = imgData.data;
+        for (let i = 0; i < data.length; i += 4) {
+          const gray = (data[i] * 0.2126 + data[i + 1] * 0.7152 + data[i + 2] * 0.0722) | 0;
+          data[i] = data[i + 1] = data[i + 2] = gray;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+      function canvasHasTransparency(ctx, width, height) {
+        const data = ctx.getImageData(0, 0, width, height).data;
+        const totalPixels = width * height;
+        const step = Math.max(1, Math.floor(totalPixels / 50000));
+        let transparent = 0;
+        let sampled = 0;
+        for (let p = 0; p < totalPixels; p += step) {
+          sampled++;
+          if (data[p * 4 + 3] < 245) transparent++;
+        }
+        return sampled > 0 && (transparent / sampled) > 0.003;
+      }
+      const supportsWebpEncode = (() => {
+        try {
+          const c = document.createElement('canvas');
+          c.width = 2; c.height = 2;
+          return c.toDataURL('image/webp').startsWith('data:image/webp');
+        } catch (_) { return false; }
+      })();
+      function clampCanvasDims(w, h) {
+        const maxSide = 4096;
+        const maxPixels = 16000000;
+        let tw = Math.max(1, Math.round(w));
+        let th = Math.max(1, Math.round(h));
+        if (tw > maxSide || th > maxSide) {
+          const s = maxSide / Math.max(tw, th);
+          tw = Math.max(1, Math.round(tw * s));
+          th = Math.max(1, Math.round(th * s));
+        }
+        if (tw * th > maxPixels) {
+          const s = Math.sqrt(maxPixels / (tw * th));
+          tw = Math.max(1, Math.floor(tw * s));
+          th = Math.max(1, Math.floor(th * s));
+        }
+        return { width: tw, height: th };
+      }
+      function mimeFromPath(relPath) {
+        const lower = relPath.toLowerCase();
+        if (lower.endsWith('.png')) return 'image/png';
+        if (lower.endsWith('.webp')) return 'image/webp';
+        if (lower.endsWith('.bmp')) return 'image/bmp';
+        if (lower.endsWith('.gif')) return 'image/gif';
+        return 'image/jpeg';
+      }
+      function canvasToBlobAsync(canvas, mimeType, qualityFloat) {
+        return new Promise((resolve, reject) => {
+          canvas.toBlob((blob) => { if (blob) resolve(blob); else reject(new Error('Canvas encoding failed')); }, mimeType, qualityFloat);
+        });
+      }
+      function decodeBlobToImage(blob) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Failed to decode')); };
+          img.src = url;
+        });
+      }
+      async function runPdfEngine(signal, startTime) {
+        const pdfFile = state.files[0];
+        if (!state.sourceObjectUrls.length) state.sourceObjectUrls.push(URL.createObjectURL(pdfFile));
+        let srcPdfDoc = null;
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: state.pdfGrayscale });
+        try {
+          let finalPdfBytes;
+          const userFilename = els.pdfOutputFilename.value.trim() || `${pdfFile.name.replace(/\.pdf$/i, '')}-compressed.pdf`;
+          let outFilename = userFilename.toLowerCase().endsWith('.pdf') ? userFilename : `${userFilename}.pdf`;
+          if (state.pdfPreset === 'lossless') {
+            els.progressStatusTitle.textContent = 'Optimizing Structure...';
+            els.progressBarFill.style.width = '30%';
+            await new Promise((r) => setTimeout(r, 20));
+            if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+            const rawBuffer = await pdfFile.arrayBuffer();
+            if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+            els.progressBarFill.style.width = '70%';
+            const pdfLibDoc = await PDFLib.PDFDocument.load(rawBuffer);
+            if (state.pdfStripMeta) {
+              pdfLibDoc.setTitle(''); pdfLibDoc.setAuthor(''); pdfLibDoc.setSubject(''); pdfLibDoc.setKeywords([]); pdfLibDoc.setProducer(''); pdfLibDoc.setCreator('');
+            }
+            finalPdfBytes = await pdfLibDoc.save({ useObjectStreams: true });
+            els.progressBarFill.style.width = '100%';
+          } else {
+            els.progressStatusTitle.textContent = 'Processing Pages...';
+            try {
+              const loadingTask = pdfjsLib.getDocument({ url: state.sourceObjectUrls[0], disableAutoFetch: true, disableStream: false });
+              srcPdfDoc = await loadingTask.promise;
+            } catch (_) {
+              const pdfBuf = await pdfFile.arrayBuffer();
+              srcPdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(pdfBuf) }).promise;
+            }
+            const pagesToProcess = parsePageRange(els.pdfPageRange.value, srcPdfDoc.numPages);
+            const totalPages = pagesToProcess.length;
+            const outPdfDoc = await PDFLib.PDFDocument.create();
+            if (state.pdfStripMeta) {
+              outPdfDoc.setTitle(''); outPdfDoc.setAuthor(''); outPdfDoc.setSubject(''); outPdfDoc.setKeywords([]); outPdfDoc.setProducer(''); outPdfDoc.setCreator('');
+            }
+            const renderScale = state.pdfDpi / 72;
+            const jpegQuality = state.pdfQuality / 100;
+            let accumulatedBytes = 2048;
+            for (let i = 0; i < totalPages; i++) {
+              if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+              const pageNum = pagesToProcess[i];
+              const page = await srcPdfDoc.getPage(pageNum);
+              const viewport = page.getViewport({ scale: renderScale });
+              const clamped = clampCanvasDims(viewport.width, viewport.height);
+              const targetW = clamped.width;
+              const targetH = clamped.height;
+              const drawViewport = (targetW !== Math.floor(viewport.width) || targetH !== Math.floor(viewport.height))
+                ? page.getViewport({ scale: renderScale * (targetW / viewport.width) })
+                : viewport;
+              canvas.width = targetW; canvas.height = targetH;
+              ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, targetW, targetH);
+              await page.render({ canvasContext: ctx, viewport: drawViewport }).promise;
+              if (state.pdfGrayscale) applyGrayscaleFilter(ctx, targetW, targetH);
+              const jpegBlob = await canvasToBlobAsync(canvas, 'image/jpeg', jpegQuality);
+              const jpegBytes = await jpegBlob.arrayBuffer();
+              accumulatedBytes += jpegBytes.byteLength;
+              const embeddedImage = await outPdfDoc.embedJpg(jpegBytes);
+              const origPtW = viewport.width / renderScale;
+              const origPtH = viewport.height / renderScale;
+              const outPage = outPdfDoc.addPage([origPtW, origPtH]);
+              outPage.drawImage(embeddedImage, { x: 0, y: 0, width: origPtW, height: origPtH });
+              page.cleanup(); ctx.clearRect(0, 0, targetW, targetH);
+              const pct = Math.round(((i+1) / totalPages) * 100);
+              const elapsed = (performance.now() - startTime) / 1000;
+              const eta = (elapsed / (i+1)) * (totalPages - (i+1));
+              const projected = (accumulatedBytes / (i+1)) * totalPages;
+              els.progressBarFill.style.width = `${pct}%`;
+              els.pageProgressMetric.textContent = `${i+1} / ${totalPages}`;
+              els.liveSizeMetric.textContent = `~${formatBytes(projected)}`;
+              els.etaMetric.textContent = formatDuration(eta);
+              await new Promise((r) => setTimeout(r, 0));
+            }
+            els.progressStatusTitle.textContent = 'Assembling Final...';
+            await new Promise((r) => setTimeout(r, 10));
+            finalPdfBytes = await outPdfDoc.save({ useObjectStreams: true });
+          }
+          const outBlob = new Blob([finalPdfBytes], { type: 'application/pdf' });
+          const outUrl = URL.createObjectURL(outBlob);
+          state.outputObjectUrls.push(outUrl);
+          renderFinalSummary({
+            origSize: pdfFile.size,
+            compSize: outBlob.size,
+            durationSec: ((performance.now() - startTime) / 1000).toFixed(1),
+            downloadUrl: outUrl,
+            downloadName: outFilename
+          });
+        } finally {
+          if (srcPdfDoc) try { await srcPdfDoc.destroy(); } catch (_) {}
+          canvas.width = 0; canvas.height = 0;
+        }
+      }
+      async function runOfficeEngine(signal, startTime) {
+        const officeFile = state.files[0];
+        const ext = state.engine;
+        const mediaPrefix = ext === 'pptx' ? 'ppt/media/' : 'word/media/';
+        const userFilename = els.officeOutputFilename.value.trim() || `${officeFile.name.replace(new RegExp(`\\.${ext}$`, 'i'), '')}-compressed.${ext}`;
+        let outFilename = userFilename.toLowerCase().endsWith(`.${ext}`) ? userFilename : `${userFilename}.${ext}`;
+        els.progressStatusTitle.textContent = 'Unpacking Archive...';
+        els.progressBarFill.style.width = '5%';
+        const officeBuf = await officeFile.arrayBuffer();
+        const zip = await JSZip.loadAsync(officeBuf);
+        if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+        if (state.officeCleanMeta) {
+          const toDelete = [];
+          zip.forEach((relPath) => {
+            if (relPath.startsWith('docProps/') || relPath.endsWith('thumbnail.jpeg')) toDelete.push(relPath);
+          });
+          toDelete.forEach(p => zip.remove(p));
+        }
+        const rasterEntries = [];
+        zip.forEach((relPath, entry) => {
+          if (!entry.dir && relPath.startsWith(mediaPrefix) && /\.(jpg|jpeg|png|webp|bmp)$/i.test(relPath)) {
+            rasterEntries.push({ relPath, entry });
+          }
+        });
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        try {
+          const renamedMedia = new Map();
+          if (state.officePreset !== 'lossless' && rasterEntries.length > 0) {
+            const totalMedia = rasterEntries.length;
+            const maxDim = state.officeMaxDim;
+            const qualityFloat = state.officeQuality / 100;
+            let processedBytes = state.officeStats.xmlBytes;
+            els.progressStatusTitle.textContent = 'Compressing Assets...';
+            for (let i = 0; i < totalMedia; i++) {
+              if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+              const { relPath, entry } = rasterEntries[i];
+              const origBytes = await entry.async('uint8array');
+              const origMime = mimeFromPath(relPath);
+              const origBlob = new Blob([origBytes], { type: origMime });
+              const origByteSize = origBytes.byteLength;
+              try {
+                const img = await decodeBlobToImage(origBlob);
+                let targetW = img.naturalWidth || img.width;
+                let targetH = img.naturalHeight || img.height;
+                if (maxDim > 0 && (targetW > maxDim || targetH > maxDim)) {
+                  const scale = maxDim / Math.max(targetW, targetH);
+                  targetW = Math.max(1, Math.round(targetW * scale));
+                  targetH = Math.max(1, Math.round(targetH * scale));
+                }
+                const clamped = clampCanvasDims(targetW, targetH);
+                targetW = clamped.width;
+                targetH = clamped.height;
+                canvas.width = targetW; canvas.height = targetH;
+                ctx.clearRect(0, 0, targetW, targetH);
+                ctx.drawImage(img, 0, 0, targetW, targetH);
+                const isPng = /\.png$/i.test(relPath);
+                const isWebp = /\.webp$/i.test(relPath);
+                const hasAlpha = isPng ? canvasHasTransparency(ctx, targetW, targetH) : false;
+                let outBlob = null;
+                let convertedToJpg = false;
+                if (isPng && state.officeSmartPng && !hasAlpha) {
+                  const flatCanvas = document.createElement('canvas');
+                  flatCanvas.width = targetW; flatCanvas.height = targetH;
+                  const fCtx = flatCanvas.getContext('2d', { alpha: false });
+                  fCtx.fillStyle = '#ffffff';
+                  fCtx.fillRect(0, 0, targetW, targetH);
+                  fCtx.drawImage(canvas, 0, 0);
+                  outBlob = await canvasToBlobAsync(flatCanvas, 'image/jpeg', qualityFloat);
+                  flatCanvas.width = 0; flatCanvas.height = 0;
+                  convertedToJpg = true;
+                } else if (isPng) {
+                  outBlob = await canvasToBlobAsync(canvas, 'image/png', 1.0);
+                } else if (isWebp && supportsWebpEncode) {
+                  outBlob = await canvasToBlobAsync(canvas, 'image/webp', qualityFloat);
+                } else if (isWebp && !supportsWebpEncode) {
+                  outBlob = null;
+                } else {
+                  outBlob = await canvasToBlobAsync(canvas, 'image/jpeg', qualityFloat);
+                }
+                if (outBlob && outBlob.size < origByteSize) {
+                  const outBuf = await outBlob.arrayBuffer();
+                  if (convertedToJpg) {
+                    let newPath = relPath.replace(/\.png$/i, '.jpg');
+                    if (zip.file(newPath) && newPath !== relPath) {
+                      newPath = relPath.replace(/\.png$/i, '-sq.jpg');
+                    }
+                    const oldBase = relPath.slice(mediaPrefix.length);
+                    const newBase = newPath.slice(mediaPrefix.length);
+                    zip.remove(relPath);
+                    zip.file(newPath, outBuf);
+                    renamedMedia.set(oldBase, newBase);
+                  } else {
+                    zip.file(relPath, outBuf);
+                  }
+                  processedBytes += outBuf.byteLength;
+                } else {
+                  processedBytes += origByteSize;
+                }
+              } catch (imgErr) { processedBytes += origByteSize; }
+              ctx.clearRect(0, 0, canvas.width, canvas.height);
+              const pct = Math.round(((i + 1) / totalMedia) * 85);
+              els.progressBarFill.style.width = `${pct}%`;
+              els.pageProgressMetric.textContent = `${i + 1} / ${totalMedia}`;
+              els.liveSizeMetric.textContent = `~${formatBytes(processedBytes)}`;
+              await new Promise((r) => setTimeout(r, 0));
+            }
+          }
+          if (renamedMedia.size > 0) {
+            els.progressStatusTitle.textContent = 'Updating OpenXML Links...';
+            const ctEntry = zip.file('[Content_Types].xml');
+            if (ctEntry) {
+              let ctXml = await ctEntry.async('string');
+              if (!/Extension\s*=\s*["']jpg["']/i.test(ctXml)) {
+                ctXml = ctXml.replace(/(<Types[^>]*>)/i, '$1<Default Extension="jpg" ContentType="image/jpeg"/>');
+                zip.file('[Content_Types].xml', ctXml);
+              }
+            }
+            const relsPaths = [];
+            zip.forEach((p, e) => { if (!e.dir && p.toLowerCase().endsWith('.rels')) relsPaths.push(p); });
+            for (const rp of relsPaths) {
+              let relXml = await zip.file(rp).async('string');
+              let changed = false;
+              for (const [oldBase, newBase] of renamedMedia.entries()) {
+                const esc = oldBase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                const re = new RegExp(`(media/)${esc}(?=["'])`, 'gi');
+                if (re.test(relXml)) {
+                  relXml = relXml.replace(re, `$1${newBase}`);
+                  changed = true;
+                }
+              }
+              if (changed) zip.file(rp, relXml);
+            }
+          }
+          els.progressStatusTitle.textContent = 'Repacking Archive...';
+          const mimeMap = {
+            pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+            docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          };
+          const finalBlob = await zip.generateAsync(
+            { type: 'blob', mimeType: mimeMap[ext], compression: 'DEFLATE', compressionOptions: { level: 9 } },
+            (meta) => els.progressBarFill.style.width = `${90 + Math.round(meta.percent * 0.1)}%`
+          );
+          if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+          const outUrl = URL.createObjectURL(finalBlob);
+          state.outputObjectUrls.push(outUrl);
+          renderFinalSummary({
+            origSize: officeFile.size,
+            compSize: finalBlob.size,
+            durationSec: ((performance.now() - startTime) / 1000).toFixed(1),
+            downloadUrl: outUrl,
+            downloadName: outFilename
+          });
+        } finally { canvas.width = 0; canvas.height = 0; }
+      }
+      async function runImageEngine(signal, startTime) {
+        const totalFiles = state.files.length;
+        const maxDim = state.imgMaxDim;
+        const qualityFloat = state.imgQuality / 100;
+        const fallback = state.imgSmartFallback;
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true });
+        const results = [];
+        let totalOrigBytes = 0; let totalCompBytes = 0;
+        els.progressStatusTitle.textContent = 'Processing Images...';
+        try {
+          for (let i = 0; i < totalFiles; i++) {
+            if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+            const file = state.files[i];
+            totalOrigBytes += file.size;
+            els.progressSubtext.textContent = `Optimizing ${file.name}...`;
+            const img = await decodeBlobToImage(file);
+            const origW = img.naturalWidth || img.width;
+            const origH = img.naturalHeight || img.height;
+            let targetW = origW; let targetH = origH;
+            if (maxDim > 0 && (targetW > maxDim || targetH > maxDim)) {
+              const scale = maxDim / Math.max(targetW, targetH);
+              targetW = Math.max(1, Math.round(targetW * scale));
+              targetH = Math.max(1, Math.round(targetH * scale));
+            }
+            const clampedImg = clampCanvasDims(targetW, targetH);
+            targetW = clampedImg.width;
+            targetH = clampedImg.height;
+            canvas.width = targetW; canvas.height = targetH;
+            ctx.clearRect(0, 0, targetW, targetH);
+            ctx.drawImage(img, 0, 0, targetW, targetH);
+            if (state.imgGrayscale) applyGrayscaleFilter(ctx, targetW, targetH);
+            const hasAlpha = canvasHasTransparency(ctx, targetW, targetH);
+            let targetMime = state.imgFormat === 'auto'
+              ? (hasAlpha ? (supportsWebpEncode ? 'image/webp' : 'image/png') : 'image/jpeg')
+              : state.imgFormat;
+            if (targetMime === 'image/webp' && !supportsWebpEncode) {
+              targetMime = hasAlpha ? 'image/png' : 'image/jpeg';
+            }
+            let outBlob;
+            if (targetMime === 'image/jpeg' && hasAlpha) {
+              const fCan = document.createElement('canvas'); fCan.width = targetW; fCan.height = targetH;
+              const fCtx = fCan.getContext('2d', { alpha: false });
+              fCtx.fillStyle = '#ffffff'; fCtx.fillRect(0, 0, targetW, targetH); fCtx.drawImage(canvas, 0, 0);
+              outBlob = await canvasToBlobAsync(fCan, 'image/jpeg', qualityFloat);
+              fCan.width = 0; fCan.height = 0;
+            } else {
+              outBlob = await canvasToBlobAsync(canvas, targetMime, qualityFloat);
+            }
+            const actualMime = (outBlob && outBlob.type) || targetMime;
+            const extMap = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
+            const baseName = file.name.replace(/\.[^.]+$/, '');
+            let outName = `${baseName}-compressed.${extMap[actualMime] || 'jpg'}`;
+            let finalBlob = outBlob;
+            let usedFallback = false;
+            if (fallback && outBlob.size >= file.size) {
+              finalBlob = file;
+              outName = file.name;
+              usedFallback = true;
+              targetW = origW; targetH = origH;
+            }
+            const outUrl = URL.createObjectURL(finalBlob);
+            state.outputObjectUrls.push(outUrl);
+            totalCompBytes += finalBlob.size;
+            results.push({ origFile: file, origSize: file.size, compBlob: finalBlob, compSize: finalBlob.size, outName, outUrl, origDims: `${origW}×${origH}`, newDims: `${targetW}×${targetH}`, usedFallback });
+            ctx.clearRect(0, 0, targetW, targetH);
+            const pct = Math.round(((i + 1) / totalFiles) * 100);
+            els.progressBarFill.style.width = `${pct}%`;
+            els.pageProgressMetric.textContent = `${i + 1} / ${totalFiles}`;
+            els.liveSizeMetric.textContent = formatBytes(totalCompBytes);
+            await new Promise((r) => setTimeout(r, 0));
+          }
+          if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
+          const durationSec = ((performance.now() - startTime) / 1000).toFixed(1);
+          if (results.length === 1) {
+            const single = results[0];
+            const origPreviewUrl = URL.createObjectURL(single.origFile);
+            state.sourceObjectUrls.push(origPreviewUrl);
+            renderFinalSummary({
+              origSize: single.origSize,
+              compSize: single.compSize,
+              durationSec,
+              downloadUrl: single.outUrl,
+              downloadName: single.outName,
+              singleImagePreview: { origUrl: origPreviewUrl, compUrl: single.outUrl, origSize: single.origSize, compSize: single.compSize, dimText: `${single.origDims} → ${single.newDims}` }
+            });
+          } else {
+            els.progressStatusTitle.textContent = 'Bundling ZIP...';
+            const zip = new JSZip();
+            for (const item of results) {
+              const buf = await item.compBlob.arrayBuffer();
+              zip.file(item.outName, buf);
+            }
+            const zipBlob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
+            const zipUrl = URL.createObjectURL(zipBlob);
+            state.outputObjectUrls.push(zipUrl);
+            renderFinalSummary({
+              origSize: totalOrigBytes, compSize: totalCompBytes, durationSec,
+              downloadUrl: zipUrl, downloadName: `filesqueeze-batch-${results.length}.zip`, batchResults: results
+            });
+          }
+        } finally { canvas.width = 0; canvas.height = 0; }
+      }
+      let isDraggingSlider = false;
+      els.comparisonContainer.addEventListener('mousedown', (e) => { isDraggingSlider = true; updateSlider(e.clientX); e.preventDefault(); });
+      window.addEventListener('mouseup', () => isDraggingSlider = false);
+      window.addEventListener('mousemove', (e) => { if (isDraggingSlider) updateSlider(e.clientX); });
+      els.comparisonContainer.addEventListener('touchstart', (e) => { isDraggingSlider = true; updateSlider(e.touches[0].clientX); }, {passive: true});
+      window.addEventListener('touchend', () => isDraggingSlider = false);
+      window.addEventListener('touchmove', (e) => { if (isDraggingSlider) updateSlider(e.touches[0].clientX); }, {passive: true});
+      function updateSlider(x) {
+        const rect = els.comparisonContainer.getBoundingClientRect();
+        let pos = Math.max(0, Math.min(x - rect.left, rect.width));
+        let pct = (pos / rect.width) * 100;
+        els.compImgBeforeClip.style.width = `${pct}%`;
+        els.compSliderHandle.style.left = `${pct}%`;
+      }
+      function renderFinalSummary(summary) {
+        const savedBytes = summary.origSize - summary.compSize;
+        const savedPercent = summary.origSize > 0 ? ((savedBytes / summary.origSize) * 100).toFixed(1) : '0.0';
+        els.durationDisplay.textContent = `Processed locally in ${summary.durationSec}s`;
+        els.resultOriginalSize.textContent = formatBytes(summary.origSize);
+        els.resultCompressedSize.textContent = formatBytes(summary.compSize);
+        els.downloadBtn.href = summary.downloadUrl;
+        els.downloadBtn.download = summary.downloadName;
+        els.viewOutputBtn.href = summary.downloadUrl;
+        if (savedBytes >= 0) {
+          els.savedBadge.textContent = `-${savedPercent}% Saved (${formatBytes(savedBytes)})`;
+          els.savedBadge.className = 'self-start sm:self-center px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-mono font-bold text-sm whitespace-nowrap shadow-sm';
+          els.largerWarning.classList.add('hidden');
+        } else {
+          els.savedBadge.textContent = `+${Math.abs(parseFloat(savedPercent)).toFixed(1)}% Larger`;
+          els.savedBadge.className = 'self-start sm:self-center px-4 py-2 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300 font-mono font-bold text-sm whitespace-nowrap shadow-sm';
+          els.largerWarning.classList.remove('hidden');
+        }
+        if (summary.singleImagePreview) {
+          const p = summary.singleImagePreview;
+          els.singleImageDimInfo.textContent = p.dimText;
+          els.sliderOrigSize.textContent = formatBytes(p.origSize);
+          els.sliderCompSize.textContent = formatBytes(p.compSize);
+          els.compImgBefore.src = p.origUrl;
+          els.compImgAfter.src = p.compUrl;
+          els.compImgBefore.onload = () => {
+            els.compImgBefore.style.width = `${els.comparisonContainer.clientWidth}px`;
+            els.compImgBefore.style.maxWidth = 'none';
+          };
+          window.addEventListener('resize', () => {
+            if (!els.singleImagePreviewBox.classList.contains('hidden')) {
+              els.compImgBefore.style.width = `${els.comparisonContainer.clientWidth}px`;
+            }
+          });
+          els.compImgBeforeClip.style.width = '50%';
+          els.compSliderHandle.style.left = '50%';
+          els.singleImagePreviewBox.classList.remove('hidden');
+        } else { els.singleImagePreviewBox.classList.add('hidden'); }
+        if (summary.batchResults && summary.batchResults.length > 1) {
+          els.batchResultsCount.textContent = `${summary.batchResults.length} files`;
+          els.batchResultsList.innerHTML = summary.batchResults.map((item) => {
+            const diff = item.origSize - item.compSize;
+            const pct = item.origSize > 0 ? ((diff / item.origSize) * 100).toFixed(0) : '0';
+            const pctBadge = diff >= 0 ? `<span class="text-emerald-400">-${pct}%</span>` : `<span class="text-amber-400">+${Math.abs(Number(pct))}%</span>`;
+            return `
+              <div class="py-3 flex items-center justify-between gap-3 text-xs hover:bg-slate-900/50 transition-colors px-2 rounded">
+                <div class="min-w-0 flex-1">
+                  <p class="text-slate-200 font-medium truncate">${escapeHtml(item.outName)} ${item.usedFallback ? '<span aria-hidden="true" class="ml-1 text-[9px] bg-amber-500/20 text-amber-300 px-1 rounded">Kept Orig</span>' : ''}</p>
+                  <p class="font-mono text-[11px] text-slate-400 mt-1">
+                    ${formatBytes(item.origSize)} → <span class="text-slate-200">${formatBytes(item.compSize)}</span> (${pctBadge})
+                  </p>
+                </div>
+                <a href="${item.outUrl}" download="${escapeHtml(item.outName)}" aria-label="Download ${escapeHtml(item.outName)}" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white font-medium transition-colors shadow-sm">Save</a>
+              </div>
+            `;
+          }).join('');
+          els.batchResultsBox.classList.remove('hidden');
+        } else { els.batchResultsBox.classList.add('hidden'); }
+        els.progressSection.classList.add('hidden');
+        els.resultSection.classList.remove('hidden');
+      }
+      async function startCompression() {
+        if (!state.files.length || state.isProcessing) return;
+        hideError(); cleanupOutputUrls();
+        state.isProcessing = true;
+        state.abortController = new AbortController();
+        const signal = state.abortController.signal;
+        els.controlsCard.classList.add('hidden');
+        els.resultSection.classList.add('hidden');
+        els.progressSection.classList.remove('hidden');
+        els.progressBarFill.style.width = '0%';
+        els.pageProgressMetric.textContent = 'Starting...';
+        els.liveSizeMetric.textContent = '--';
+        els.etaMetric.textContent = '--:--';
+        const startTime = performance.now();
+        try {
+          if (state.engine === 'pdf') await runPdfEngine(signal, startTime);
+          else if (state.engine === 'pptx' || state.engine === 'docx') await runOfficeEngine(signal, startTime);
+          else if (state.engine === 'image') await runImageEngine(signal, startTime);
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            els.progressSection.classList.add('hidden');
+            els.controlsCard.classList.remove('hidden');
+          } else {
+            els.progressSection.classList.add('hidden');
+            els.controlsCard.classList.remove('hidden');
+            showError('Process Error', err?.message || 'Memory or file parsing error.');
+          }
+        } finally {
+          state.isProcessing = false;
+          state.abortController = null;
+        }
+      }
+      els.compressBtn.addEventListener('click', startCompression);
+      window.addEventListener('beforeunload', cleanupUrls);
+    })();
+  </script>
+</body>
+</html>
