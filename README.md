@@ -28,7 +28,7 @@ Large files can use substantial browser memory. Rasterizing PDFs, converting ima
 
 ## Prompts
 
-See the project-specific [maintenance prompt](./PROMPT.md) and the separate [Ruger's Prompt Library](https://github.com/RugerDiv/ruger-prompt-library).
+See the project-specific [maintenance prompt](./PROMPT.md) and the [Ruger Prompt Collections index](https://github.com/RugerDiv/ruger-prompts-index).
 
 ## License
 
