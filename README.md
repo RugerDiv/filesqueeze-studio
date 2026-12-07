@@ -4,21 +4,41 @@ Compress PDFs, Word documents, PowerPoint presentations, and raster images in a 
 
 **Live demo:** [file-squeezer-studio.netlify.app](https://file-squeezer-studio.netlify.app/)
 
+![Quick start: clone or download the project, run a local server, open it in a browser, and pull updates](docs/images/quick-start.svg)
+
 ## What it can do
 
 - Optimize PDFs with lossless or rasterized compression options.
 - Reduce DOCX and PPTX size by re-encoding embedded images and updating the OpenXML package references.
 - Process raster images in batches and download the results together.
 
-## Run locally
+## Clone, run, and update
 
-From the repository root, start Python's built-in static server:
+This is a static browser app: no package installation or build step is required. Install Git and Python 3 to clone and serve it locally.
+
+On Windows, open PowerShell or the VS Code integrated terminal:
 
 ```powershell
+git clone https://github.com/RugerDiv/filesqueeze-studio.git
+cd filesqueeze-studio
+py -m http.server 8000
+```
+
+Open <http://localhost:8000> in a modern browser. In VS Code, use **File > Open Folder** to open `filesqueeze-studio`, then **Terminal > New Terminal** to run the command. If `py` is not recognized, use `python -m http.server 8000`. Stop the server with `Ctrl+C`.
+
+On Android with Termux, run:
+
+```sh
+pkg update
+pkg install git python
+git clone https://github.com/RugerDiv/filesqueeze-studio.git
+cd filesqueeze-studio
 python -m http.server 8000
 ```
 
-Open <http://localhost:8000> in a modern browser. Stop the server with `Ctrl+C`.
+Open <http://127.0.0.1:8000> in the phone's browser. Stop the server with `Ctrl+C`.
+
+To update a clone, run `git pull origin main` from inside `filesqueeze-studio`. A ZIP download is not a Git clone; download and extract the latest ZIP to update it.
 
 ## Privacy and limitations
 
